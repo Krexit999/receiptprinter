@@ -1,0 +1,706 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receipt Printer Incremental</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/calibrate.css" />
+</head>
+<body>
+    <div class="bg-vignette" aria-hidden="true"></div>
+
+    <div class="world-stack">
+        <div class="world-pill" aria-hidden="true">WORLD 1</div>
+    </div>
+
+        <div class="top-overlay" aria-live="polite">
+            <div class="currency-pill">
+                <span id="currencyValue">1e300</span>
+            </div>
+            <div class="progress-pill">
+                <div class="progress-track" aria-hidden="true">
+                    <div class="progress-meter"></div>
+                </div>
+                <span class="progress-label">SHIFT XP:</span>
+                <span id="progressValue" class="progress-amount">0 / 0</span>
+                <span id="progressTargetValue" class="progress-level">Lv 1</span>
+                <div id="hudDotBar" class="hud-dot-bar" aria-hidden="true">DOTS: 0 / 0</div>
+            </div>
+            <div class="panel-controls" aria-live="polite">
+                <p class="panel-indicator" id="panelIndicator">Panel 2 / 3 &mdash; PRINT</p>
+            </div>
+        </div>
+        <div class="panel-edge-controls" aria-hidden="false">
+            <button class="panel-btn panel-btn-prev" id="panelPrev" type="button" aria-label="Previous panel">
+                <span aria-hidden="true">&larr;</span>
+            </button>
+            <button class="panel-btn panel-btn-next" id="panelNext" type="button" aria-label="Next panel">
+                <span aria-hidden="true">&rarr;</span>
+            </button>
+        </div>
+         <button id="scan-mode-toggle" class="scan-mode-toggle" type="button" aria-pressed="false">INSPECT: [ ]</button>
+         <button id="blueprint-inventory-button" class="blueprint-inventory-button" type="button" aria-label="Open supply drawer" aria-pressed="false">SUPPLY DRAWER</button>
+     <button id="prestige-btn" class="prestige-btn" type="button">Prestige</button>
+     <div id="scan-toast-container" class="scan-toast-container" aria-live="polite" aria-atomic="true"></div>
+ 
+     <div class="panel-stack">
+         <div class="panel-region">
+             <div class="panel-stage">
+                <div class="panel-track">
+                    <section id="panel-settings" class="panel-view" data-panel-name="Settings" aria-hidden="true">
+                        <main class="settings-screen" aria-label="Settings Panel">
+                            <aside class="settings-menu" aria-label="Settings Sections">
+                                <button type="button" class="hex-node settings-nav-button is-active" data-settings-nav="settings">settings</button>
+                                <button type="button" class="hex-node settings-nav-button" data-settings-nav="stats">stats</button>
+                                <button type="button" class="hex-node settings-nav-button" data-settings-nav="achivements">achivements</button>
+                                <button type="button" class="hex-node settings-nav-button" data-settings-nav="misc">misc</button>
+                                <button type="button" class="hex-node settings-nav-button" data-settings-nav="help">help</button>
+                            </aside>
+
+                            <div class="settings-content" id="settingsContent">
+                                <section class="settings-section is-active" data-settings-section="settings">
+                                    <div class="settings-section-head">
+                                        <p class="eyebrow small">Control Cluster</p>
+                                        <h2>Shell Settings</h2>
+                                        <p class="settings-section-desc">Fine-tune your visual shell toggles using the segmented On / Off selectors.</p>
+                                    </div>
+                                    <div class="settings-scroll" tabindex="0">
+                                        <div class="toggle-row" data-toggle-key="audio">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Audio</p>
+                                                <p class="toggle-desc">Controls all in-game sound modules.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Audio toggle" data-toggle-state="on">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="scientific">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Scientific Notation</p>
+                                                <p class="toggle-desc">Show big numbers in scientific notation (like 1.23e10).</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Scientific Notation toggle" data-toggle-state="off">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="effects">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Effects</p>
+                                                <p class="toggle-desc">Toggle visual effects across the game.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Effects toggle" data-toggle-state="on">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="autoBuy">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Auto Buy</p>
+                                                <p class="toggle-desc">Automatically trigger the cheapest upgrade available.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Auto Buy toggle" data-toggle-state="on">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="hideMaxed">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Hide Maxed Upgrades</p>
+                                                <p class="toggle-desc">Collapse upgrade cards that reached their cap.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Hide Maxed Upgrades toggle" data-toggle-state="off">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="offlineProgress">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Offline Progress</p>
+                                                <p class="toggle-desc">Simulate dot production while the game is closed.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Offline Progress toggle" data-toggle-state="on">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                        <div class="toggle-row" data-toggle-key="autoaim">
+                                            <div class="toggle-copy">
+                                                <p class="toggle-title">Autoaim</p>
+                                                <p class="toggle-desc">Automatically clicks dots on the screen for you.</p>
+                                            </div>
+                                            <div class="toggle-pill" role="group" aria-label="Autoaim toggle" data-toggle-state="off">
+                                                <button type="button" class="toggle-option" data-toggle-value="on">On</button>
+                                                <button type="button" class="toggle-option" data-toggle-value="off">Off</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="settings-section" data-settings-section="stats" aria-hidden="true">
+                                    <div class="settings-section-head stats-head">
+                                        <p class="eyebrow small">Diagnostics</p>
+                                        <h2>Stats Overview</h2>
+                                        <p class="settings-section-desc">Live counters and derived snapshots for your run.</p>
+                                    </div>
+                                    <div class="settings-scroll stats-scroll">
+                                        <div class="stats-section-block">
+                                            <p class="stats-section-title eyebrow small">General</p>
+                                            <div class="stats-grid stats-grid-2">
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Lifetime Receipts</p>
+                                                    <p class="stat-value" id="statLifetimeCurrency">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Time Played</p>
+                                                    <p class="stat-value" id="statTimePlayed">0s</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Achievements Unlocked</p>
+                                                    <p class="stat-value" id="statAchievementsUnlocked">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Daily Streak</p>
+                                                    <p class="stat-value" id="statDailyStreak">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Lifetime Dots Clicked</p>
+                                                    <p class="stat-value" id="statDotsClicked">0</p>
+                                                </article>
+                                            </div>
+                                        </div>
+
+                                        <div class="stats-section-block">
+                                            <p class="stats-section-title eyebrow small">Progression</p>
+                                            <div class="stats-grid stats-grid-2 stats-grid-progress">
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Current World</p>
+                                                    <p class="stat-value" id="statCurrentWorld">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Worlds Unlocked</p>
+                                                    <p class="stat-value" id="statWorldsUnlocked">0</p>
+                                                </article>
+                                            </div>
+                                        </div>
+
+                                        <div class="stats-section-block">
+                                            <p class="stats-section-title eyebrow small">XP / Levels</p>
+                                            <div class="stats-grid stats-grid-2">
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Current Level</p>
+                                                    <p class="stat-value" id="statCurrentLevel">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Lifetime XP Earned</p>
+                                                    <p class="stat-value" id="statLifetimeXP">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Highest Level Reached</p>
+                                                    <p class="stat-value" id="statHighestLevel">0</p>
+                                                </article>
+                                            </div>
+                                        </div>
+
+                                        <div class="stats-section-block">
+                                            <p class="stats-section-title eyebrow small">Crafting Detail</p>
+                                            <div class="stats-grid stats-grid-2">
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Lifetime Items Crafted</p>
+                                                    <p class="stat-value" id="statItemsCrafted">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Materials Collected</p>
+                                                    <p class="stat-value" id="statMaterialsCollected">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Materials Spent</p>
+                                                    <p class="stat-value" id="statMaterialsSpent">0</p>
+                                                </article>
+                                            </div>
+                                        </div>
+
+                                        <div class="stats-section-block">
+                                            <p class="stats-section-title eyebrow small">Gambling</p>
+                                            <div class="stats-grid stats-grid-2">
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Total Wagered</p>
+                                                    <p class="stat-value" id="statTotalWagered">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Net Profit / Loss</p>
+                                                    <p class="stat-value" id="statNetProfitLoss">0</p>
+                                                </article>
+                                                <article class="stat-card">
+                                                    <p class="stat-label">Biggest Win</p>
+                                                    <p class="stat-value" id="statBiggestWin">0</p>
+                                                </article>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="settings-section" data-settings-section="achivements" aria-hidden="true">
+                                    <div class="settings-section-head">
+                                        <p class="eyebrow small">Milestones</p>
+                                        <h2>Achivements</h2>
+                                        <p class="settings-section-desc">Unlock unique plates as you master the control deck.</p>
+                                    </div>
+                                    <div class="achievement-grid">
+                                        <article class="achievement-card unlocked">
+                                            <h3>Crystal Spark</h3>
+                                            <p>Collect 1e6 dots in a single run.</p>
+                                        </article>
+                                        <article class="achievement-card">
+                                            <h3>Orbital Maestro</h3>
+                                            <p>Chain 500 manual clicks without missing.</p>
+                                        </article>
+                                        <article class="achievement-card">
+                                            <h3>Quantum Drift</h3>
+                                            <p>Maintain Auto Buy for 24 hours.</p>
+                                        </article>
+                                        <article class="achievement-card">
+                                            <h3>Legendary Core</h3>
+                                            <p>Max every upgrade node simultaneously.</p>
+                                        </article>
+                                    </div>
+                                </section>
+
+                                <section class="settings-section" data-settings-section="misc" aria-hidden="true">
+                                    <div class="settings-section-head">
+                                        <p class="eyebrow small">Misc Controls</p>
+                                        <h2>Miscellaneous</h2>
+                                        <p class="settings-section-desc">Extra shell toggles and text placeholders.</p>
+                                    </div>
+                                    <div class="misc-panel">
+                                        <article class="misc-card">
+                                            <h3>HUD Density</h3>
+                                            <p>Adjust the density of floating UI decorations.</p>
+                                            <button type="button" class="misc-button">Cycle Density</button>
+                                        </article>
+                                        <article class="misc-card">
+                                            <h3>Data Export</h3>
+                                            <p>Prepare a snapshot of your blueprint stats for diagnostics.</p>
+                                            <button type="button" class="misc-button">Generate Report</button>
+                                        </article>
+                                    </div>
+                                </section>
+
+                                <section class="settings-section" data-settings-section="help" aria-hidden="true">
+                                    <div class="settings-section-head">
+                                        <p class="eyebrow small">Support</p>
+                                        <h2>Help / FAQ</h2>
+                                        <p class="settings-section-desc">Quick placeholder answers to common orbital questions.</p>
+                                    </div>
+                                    <div class="faq-list">
+                                        <article class="faq-item">
+                                            <h3>How do I unlock new nodes?</h3>
+                                            <p>Progress through the blueprint track and spend dots to unlock each node tier.</p>
+                                        </article>
+                                        <article class="faq-item">
+                                            <h3>Is Auto Buy smart?</h3>
+                                            <p>The placeholder AI prioritizes the cheapest upgrade but will adapt in future builds.</p>
+                                        </article>
+                                        <article class="faq-item">
+                                            <h3>Why does cooldown matter?</h3>
+                                            <p>Lower cooldowns allow more dots to spawn, accelerating XP and achievement progress.</p>
+                                        </article>
+                                    </div>
+                                </section>
+                            </div>
+                        </main>
+                    </section>
+
+                    <section id="panel-gather" class="panel-view is-active" data-panel-name="PRINT" aria-hidden="false">
+                            <div class="gather-canvas-wrapper">
+                                <canvas id="orbCanvas" aria-label="Void Orb"></canvas>
+                            <div id="scan-progress-bar" class="scan-progress-bar" aria-hidden="true">
+                                <div class="scan-progress-track" aria-hidden="true">
+                                    <div id="scan-progress-fill" class="scan-progress-fill"></div>
+                                    <div id="scan-success-zone" class="scan-success-zone" aria-hidden="true"></div>
+                                </div>
+                                <span id="scan-progress-label" class="scan-progress-label">INSPECTING</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="panel-upgrades" class="panel-view" data-panel-name="Upgrades" aria-hidden="true">
+                        <main class="upgrades-screen">
+                            <div class="buy-mode-header">
+                                <div class="currency-selector">
+                                    <button id="currency-btn" class="buy-mode-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="currencyMenu">
+                                        <span id="currencyLabel">Receipts</span>
+                                    </button>
+                                    <div id="currencyMenu" class="buy-mode-menu" role="menu" aria-hidden="true"></div>
+                                </div>
+                                <div class="buy-mode-wrapper" data-buy-mode>
+                                <button id="buyModeToggle" class="buy-mode-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="buyModeMenu">
+                                    <span class="buy-mode-label" id="buyModeLabel">1x</span>
+                                </button>
+                                <div id="buyModeMenu" class="buy-mode-menu" role="menu" aria-hidden="true">
+                                    <button type="button" class="buy-mode-option is-selected" data-mode="1x" role="menuitemradio" aria-checked="true">1x</button>
+                                    <button type="button" class="buy-mode-option" data-mode="10x" role="menuitemradio" aria-checked="false">10x</button>
+                                    <button type="button" class="buy-mode-option" data-mode="100x" role="menuitemradio" aria-checked="false">100x</button>
+                                    <button type="button" class="buy-mode-option" data-mode="Max" role="menuitemradio" aria-checked="false">Max</button>
+                                </div>
+                            </div>
+                            </div>
+                             <header class="screen-intro">
+                                 <p class="eyebrow">Orbital Command A&uacute; Upgrades</p>
+                                 <h1>Template Control Deck</h1>
+                                 <p class="intro-copy">Select any node inside the network to inspect its placeholder template specs.</p>
+                             </header>
+
+                             <section id="research-view" class="research-view" aria-hidden="true"></section>
+
+                             <section class="upgrades-grid" aria-label="Upgrades Panel">
+                                 <article class="network-card" aria-label="Upgrade Network">
+                                     <div class="network-header-row">
+                                         <div class="network-head">
+                                             <p class="eyebrow small">Upgrade Network</p>
+                                            <h2 class="network-title">Upgrade Network</h2>
+                                            <p class="network-subtitle">Click a node to inspect its blueprint.</p>
+                                        </div>
+                                        <div class="network-pill-slot" id="networkPillSlot"></div>
+                                    </div>
+
+                                    <div class="network-cluster" id="hexGrid" role="list"></div>
+                                </article>
+
+                                <article class="details-panel" aria-label="Template Details">
+                                    <div class="details-head">
+                                        <p class="eyebrow small">Template / Details</p>
+                                        <h2>Template / Details</h2>
+                                    </div>
+
+                                    <div class="details-stage" id="detailsStage" aria-live="polite">
+                                        <div class="details-placeholder">
+                                            <p class="placeholder-title">Select a node to inspect its template.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                            </section>
+                        </main>
+                    </section>
+                </div>
+            </div>
+      </div>
+  </div>
+
+  <button id="admin-button" class="admin-button" type="button" aria-label="Open admin menu" aria-pressed="false">ADMIN</button>
+  <section id="admin-menu" class="admin-menu" aria-hidden="true" role="dialog" aria-label="Admin Menu">
+      <div class="admin-menu-inner">
+          <article class="admin-section">
+              <p class="eyebrow small admin-section-title">Set Balances</p>
+              <label class="admin-label" for="adminCurrencySelect">Resource</label>
+              <select id="adminCurrencySelect" class="admin-input"></select>
+              <label class="admin-label" for="adminCurrencyInput">Value</label>
+              <input id="adminCurrencyInput" type="text" class="admin-input" inputmode="decimal" placeholder="Enter amount" />
+              <button id="adminCurrencyApply" type="button" class="admin-action-button">Apply Balance</button>
+              <p class="admin-error" id="adminCurrencyError" role="status"></p>
+          </article>
+          <article class="admin-section">
+              <p class="eyebrow small admin-section-title">Set XP</p>
+              <label class="admin-label" for="adminXpTargetSelect">Target</label>
+              <select id="adminXpTargetSelect" class="admin-input">
+                  <option value="xp">Run XP</option>
+                  <option value="researchLevel">Diagnostics Level</option>
+              </select>
+              <label class="admin-label" for="adminXPInput">XP Value</label>
+              <input id="adminXPInput" type="text" class="admin-input" inputmode="decimal" placeholder="Enter XP" />
+              <button id="adminXPApply" type="button" class="admin-action-button">Apply XP</button>
+              <p class="admin-error" id="adminXPError" role="status"></p>
+          </article>
+          <article class="admin-section">
+              <p class="eyebrow small admin-section-title">Set World</p>
+              <label class="admin-label" for="adminWorldSelect">World</label>
+              <select id="adminWorldSelect" class="admin-input"></select>
+              <button id="adminWorldApply" type="button" class="admin-action-button">Apply World</button>
+              <p class="admin-error" id="adminWorldError" role="status"></p>
+          </article>
+        <article class="admin-section">
+            <p class="eyebrow small admin-section-title">Set Upgrade Level</p>
+            <label class="admin-label" for="adminUpgradeWorldSelect">World</label>
+            <select id="adminUpgradeWorldSelect" class="admin-input"></select>
+              <label class="admin-label" for="adminUpgradeSelect">Upgrade</label>
+              <select id="adminUpgradeSelect" class="admin-input">
+                  <optgroup label="Base Upgrades">
+                   <option value="dotMultiplier">Dot Multiplier</option>
+                   <option value="dotSize">Dot Size</option>
+                   <option value="dotCount">Dot Count</option>
+                   <option value="dotCooldown">Dot Cooldown</option>
+                   <option value="dotSpeed">Dot Speed</option>
+                   <option value="dotLevel">Dot Level</option>
+                   <option value="dotRange">Dot Range</option>
+                  </optgroup>
+                  <optgroup label="Service Upgrades">
+                      <option value="cal:autobuyerCore">Autobuyer Core</option>
+                      <option value="cal:autoAimCore">Auto Aim Core</option>
+                      <option value="cal:autoAimValueCore">Auto Aim Value Core</option>
+                      <option value="cal:recoilBudget">More Recoil</option>
+                  </optgroup>
+              </select>
+              <label class="admin-label" for="adminUpgradeLevelInput">Level</label>
+              <input id="adminUpgradeLevelInput" type="text" inputmode="numeric" class="admin-input" placeholder="Enter level or MAX" />
+            <button id="adminUpgradeApply" type="button" class="admin-action-button">Apply Upgrade Level</button>
+            <p class="admin-error" id="adminUpgradeError" role="status"></p>
+        </article>
+        <article class="admin-section">
+            <p class="eyebrow small admin-section-title">Set Reset Layer</p>
+            <label class="admin-label" for="adminResetLayerSelect">Reset Layer</label>
+            <select id="adminResetLayerSelect" class="admin-input">
+                <option value="calibrate">Start New Shift</option>
+            </select>
+            <label class="admin-label" for="adminResetLayerLevelInput">Level</label>
+            <input id="adminResetLayerLevelInput" type="number" min="0" step="1" class="admin-input" placeholder="Enter level" />
+            <button id="adminResetLayerApply" type="button" class="admin-action-button">Apply Reset Layer</button>
+            <p class="admin-error" id="adminResetLayerError" role="status"></p>
+        </article>
+          <article class="admin-section admin-danger-section">
+              <p class="eyebrow small admin-section-title">DANGER ZONE</p>
+              <button id="adminResetBtn" type="button" class="admin-reset-button">Reset Everything</button>
+              <p class="admin-error" id="adminResetError" role="status"></p>
+          </article>
+      </div>
+  </section>
+
+  <section id="calibrate-overlay" class="calibrate-overlay" aria-hidden="true">
+      <div id="calibrate-frame" class="calibrate-frame">
+          <div id="calibrate-left" class="calibrate-panel calibrate-left" role="dialog" aria-label="Start new shift">
+              <div class="calibrate-left-inner">
+                  <h2 class="calibrate-title">START NEW SHIFT</h2>
+              <p class="calibrate-question">Start a new shift?</p>
+              <p class="calibrate-requirement" id="calibrate-requirement">Reach Level 25 to start a new shift.</p>
+              <p class="calibrate-requirement calibrate-research-requirement" id="calibrate-research-requirement"></p>
+              <p class="calibrate-reward" id="calibrate-reward">You will gain: 1 Service Stamp</p>
+              <p class="calibrate-description">Starting a new shift resets everything in the run but rewards you with 1 Service Stamp as a bonus.</p>
+                  <div class="calibrate-actions">
+                      <button id="calibrate-confirm" class="calibrate-btn calibrate-primary" type="button">START NEW SHIFT</button>
+                      <button id="calibrate-cancel" class="calibrate-btn calibrate-secondary" type="button">Cancel</button>
+                  </div>
+              </div>
+          </div>
+          <div id="calibrate-right" class="calibrate-panel calibrate-right" aria-label="Service Benefits">
+              <div class="calibrate-board">
+                  <div id="calibrate-benefits" class="calibrate-benefits"></div>
+              </div>
+          </div>
+      </div>
+  </section>
+
+  <section id="perks-overlay" class="perks-overlay" aria-hidden="true">
+      <div id="perks-window" class="perks-window" role="dialog" aria-modal="true" aria-label="Perk Modules">
+           <button id="perks-close" class="perks-close" type="button" aria-label="Close perks">&times;</button>
+           <div class="perks-toolbar">
+               <button id="module-inventory-trigger" class="buy-mode-pill perks-inventory-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+                   Perk inventory
+               </button>
+               <div id="training-mode-title" class="training-mode-title" aria-hidden="true">Training</div>
+           </div>
+           <div class="perks-layout">
+              <aside class="perks-column perks-left">
+                  <p class="eyebrow small">Perk Modules</p>
+                  <div id="module-list" class="module-list"></div>
+              </aside>
+              <section class="perks-column perks-main">
+                   <div class="module-grid-wrap">
+                       <svg id="routing-cables" class="routing-cables" aria-hidden="true"></svg>
+                       <button id="signal-in" class="signal-node signal-in" type="button" aria-label="Signal input"></button>
+                       <button id="signal-out" class="signal-node signal-out" type="button" aria-label="Signal output"></button>
+                       <div id="module-grid" class="module-grid" role="grid" aria-label="Module Grid"></div>
+                      <div class="perks-trash-controls">
+                           <button id="delete-mode-toggle" class="buy-mode-pill perks-delete-toggle" type="button" aria-pressed="false" aria-label="Delete mode" title="Delete Mode">
+                               Delete
+                           </button>
+                           <button id="delete-mode-select-all" class="buy-mode-pill perks-delete-select" type="button" aria-pressed="false" aria-label="Select all modules for delete" title="Select All">
+                           </button>
+                           <button id="delete-mode-cancel" class="buy-mode-pill perks-delete-action perks-delete-circle" type="button" aria-label="Cancel delete mode">
+                               &#10005;
+                           </button>
+                           <button id="delete-mode-done" class="buy-mode-pill perks-delete-action perks-delete-circle" type="button" aria-label="Confirm delete">
+                               &#10003;
+                           </button>
+                       </div>
+                        <div class="routing-controls">
+                            <button id="routing-toggle" class="buy-mode-pill perks-routing-toggle" type="button" aria-pressed="false">
+                                Routing
+                            </button>
+                            <div class="routing-actions" aria-hidden="true">
+                                <button id="routing-cancel" class="buy-mode-pill routing-action" type="button" aria-label="Cancel routing">
+                                    &#10005;
+                                </button>
+                                <button id="routing-confirm" class="buy-mode-pill routing-action" type="button" aria-label="Confirm routing">
+                                    &#10003;
+                                </button>
+                            </div>
+                            <span id="overclock-boost-slot" class="routing-boost-slot" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                  <div class="module-recoil">
+                      <div class="recoil-row">
+                          <span class="recoil-label">RECOIL</span>
+                          <div id="recoil-bar" class="recoil-bar">
+                              <div class="recoil-bar-fill"></div>
+                          </div>
+                          <span class="recoil-value" id="recoil-value">0 / 100</span>
+                      </div>
+                  </div>
+              </section>
+              <aside class="perks-column perks-info">
+                  <div class="module-bottom">
+                      <div id="module-info" class="module-info is-empty">
+                          <div class="module-info-empty">
+                              <p>Select a module to view details.</p>
+                          </div>
+                          <div class="module-info-content">
+                              <div class="module-info-hero">
+                                  <div id="module-info-icon" class="module-icon module-icon-large" data-icon="pulse"></div>
+                                  <div class="module-info-text">
+                                      <p class="module-info-name" id="module-info-name">Module Name</p>
+                                      <p class="module-info-desc" id="module-info-desc">Module description.</p>
+                                  </div>
+                              </div>
+                              <div class="module-info-stats">
+                                  <div class="module-info-row">
+                                      <span>Max placements</span>
+                                      <span id="module-info-placements">0</span>
+                                  </div>
+                                  <div class="module-info-row">
+                                      <span>Recoil cost</span>
+                                      <span id="module-info-recoil">0</span>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                      <div id="module-placement-hints" class="module-hints is-empty">
+                          <div class="module-hints-header">
+                              <p class="module-hints-title">OUTPUT HINTS</p>
+                          </div>
+                          <div class="module-hints-body">
+                              <div class="placement-grid" aria-hidden="true">
+                                  <div class="placement-cell"></div>
+                                  <div class="placement-cell" data-dir="up"><span>UP</span></div>
+                                  <div class="placement-cell"></div>
+                                  <div class="placement-cell" data-dir="left"><span>LEFT</span></div>
+                                  <div class="placement-cell" data-dir="center"><span>CENTER</span></div>
+                                  <div class="placement-cell" data-dir="right"><span>RIGHT</span></div>
+                                  <div class="placement-cell"></div>
+                                  <div class="placement-cell" data-dir="down"><span>DOWN</span></div>
+                                  <div class="placement-cell"></div>
+                              </div>
+                              <p class="module-hints-bonus">TIPS</p>
+                              <ul id="module-placement-list" class="module-hints-list"></ul>
+                              <p class="module-hints-empty">Select a module to view placement hints.</p>
+                          </div>
+                      </div>
+                      <div id="routing-info" class="module-info routing-panel">
+                          <p class="routing-panel-title">ROUTING</p>
+                          <div class="routing-panel-body">
+                              <p id="routing-panel-empty" class="routing-panel-empty">Enable Routing to view bonus details.</p>
+                              <div id="routing-panel-content" class="routing-panel-content"></div>
+                          </div>
+                      </div>
+                  </div>
+                  <div id="training-strip" class="training-strip">
+                          <div class="training-strip-row">
+                              <div class="training-strip-left">
+                                  <div id="training-header" class="training-header">
+                                      <div class="training-amplifier-wrap">
+                                      <button id="training-amplifier-pill" class="buy-mode-pill training-amplifier-pill" type="button" aria-label="Selected amplifier" aria-expanded="false">
+                                          <span class="training-amplifier-icon" aria-hidden="true"></span>
+                                          <span class="training-amplifier-text"></span>
+                                      </button>
+                                  </div>
+                                  <span class="training-header-title">Selector</span>
+                                  <div id="training-slot" class="training-slot">
+                                      <div id="training-slot-window" class="training-slot-window" tabindex="0" role="listbox" aria-label="Select amplifier">
+                                          <div id="training-slot-list" class="training-slot-list"></div>
+                                      </div>
+                                  </div>
+                                  </div>
+                                  <span id="training-status" class="training-status" aria-live="polite"></span>
+                              </div>
+                              <div class="training-strip-right"></div>
+                          </div>
+                  </div>
+              </aside>
+          </div>
+       </div>
+   </section>
+
+  <section id="module-inventory-overlay" class="perks-overlay module-inventory-overlay" aria-hidden="true">
+      <div id="module-inventory-window" class="perks-window module-inventory-window" role="dialog" aria-modal="true" aria-label="Module Inventory">
+          <button id="module-inventory-close" class="perks-close" type="button" aria-label="Close module inventory">&times;</button>
+          <div class="module-inventory-layout">
+              <div class="module-inventory-header">
+                  <p class="eyebrow small module-inventory-title">Perk Inventory</p>
+              </div>
+              <div class="module-inventory-center">
+                  <div id="module-inventory-list" class="module-inventory-list" role="list"></div>
+              </div>
+              <div id="module-inventory-info" class="module-info module-inventory-info is-empty">
+                  <div class="module-info-empty">
+                      <p>Select a module to view details.</p>
+                  </div>
+                  <div class="module-info-content">
+                      <div class="module-info-hero">
+                          <div id="module-inventory-icon" class="module-icon module-icon-large" data-icon="pulse"></div>
+                          <div class="module-info-text">
+                              <p class="module-info-name" id="module-inventory-name">Module Name</p>
+                              <p class="module-info-desc" id="module-inventory-desc">Module description.</p>
+                          </div>
+                      </div>
+                      <div class="module-info-stats">
+                          <div class="module-info-row">
+                              <span>Recoil</span>
+                              <span id="module-inventory-recoil">0</span>
+                          </div>
+                          <div class="module-info-row">
+                              <span>Cap</span>
+                              <span id="module-inventory-cap">0</span>
+                          </div>
+                          <div class="module-info-row">
+                              <span>Type</span>
+                              <span id="module-inventory-type">Module</span>
+                          </div>
+                          <div class="module-info-row">
+                              <span>XP</span>
+                              <span id="module-inventory-xp">0/0</span>
+                          </div>
+                          <div class="module-inventory-xp-bar" aria-hidden="true">
+                              <span id="module-inventory-xp-fill"></span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </section>
+
+  <section id="blueprints-overlay" class="blueprints-overlay" aria-hidden="true">
+      <div id="blueprints-window" class="blueprints-window" role="dialog" aria-modal="true" aria-label="Templates">
+           <button id="blueprints-close" class="perks-close" type="button" aria-label="Close blueprints">&times;</button>
+           <div id="blueprints-content" class="blueprints-content"></div>
+      </div>
+  </section>
+
+  <section id="blueprint-inventory-overlay" class="blueprints-overlay" aria-hidden="true">
+      <div id="blueprint-inventory-window" class="blueprints-window blueprint-inventory-window" role="dialog" aria-modal="true" aria-label="Supply Drawer">
+           <button id="blueprint-inventory-close" class="perks-close" type="button" aria-label="Close inventory">&times;</button>
+           <div id="blueprint-inventory-content" class="blueprints-content"></div>
+      </div>
+  </section>
+
+  <section id="scanner-overlay" class="blueprints-overlay perks-overlay scanner-overlay" aria-hidden="true">
+      <div id="scanner-window" class="blueprints-window perks-window scanner-window" role="dialog" aria-modal="true" aria-label="Scanner">
+           <button id="scanner-close" class="perks-close" type="button" aria-label="Close scanner">&times;</button>
+           <div id="scanner-content" class="blueprints-content scanner-content"></div>
+      </div>
+  </section>
+
+  <script src="js/calibrate.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
